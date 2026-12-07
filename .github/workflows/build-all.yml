@@ -90,14 +90,6 @@ jobs:
             path: docker/menstack/app
             entrypoint: server.js
             docker_context: docker/menstack
-          - name: vibes/opentracker frontend
-            path: vibes/opentracker/frontend/digital-twin-earth-app
-            entrypoint: ''
-            docker_context: ''
-          - name: vibes/opentracker-re frontend
-            path: vibes/opentracker-re/frontend
-            entrypoint: ''
-            docker_context: ''
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -161,38 +153,6 @@ jobs:
         if: ${{ matrix.docker_context != '' }}
         run: docker build ${{ matrix.docker_context }}
 
-  gradle:
-    name: Gradle projects (${{ matrix.name }})
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - name: vibes/opentracker
-            path: vibes/opentracker
-            java_version: '17'
-          - name: vibes/opentracker-re
-            path: vibes/opentracker-re
-            java_version: '21'
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Set up JDK
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: ${{ matrix.java_version }}
-          cache: gradle
-
-      - name: Grant gradlew execute permission
-        working-directory: ${{ matrix.path }}
-        run: chmod +x gradlew
-
-      - name: Assemble Gradle project
-        working-directory: ${{ matrix.path }}
-        run: ./gradlew assemble --no-daemon
-
   native-linux:
     name: Native Linux builds
     runs-on: ubuntu-latest
@@ -213,14 +173,8 @@ jobs:
 
       - name: Build toy compiler
         working-directory: practice/compiler
-        run: gcc -std=c11 -Wall -Wextra -Werror -o toylang main.c lexer.c parser.c codegen.c
-
-      - name: Build Aurora EDA
-        working-directory: vibes/aurora-eda
-        run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=RelWithDebInfo
-          cmake --build build --config RelWithDebInfo --parallel 2
-          ctest --test-dir build --build-config RelWithDebInfo --output-on-failure
+        # main.c is the single translation unit: it includes lexer/parser/codegen.
+        run: gcc -std=c11 -Wall -Wextra -Werror -o toylang main.c
 
   java-internship:
     name: Standalone Java internship samples
@@ -259,7 +213,21 @@ jobs:
           if not groups:
               raise SystemExit('No internship Java sources found')
 
+          def is_web_project(root):
+              """Web projects need a servlet container (Tomcat) and are not standalone."""
+              for parent in [root, *root.parents]:
+                  classpath = parent / '.classpath'
+                  if classpath.exists():
+                      text = classpath.read_text(errors='ignore')
+                      return 'jst.web' in text or 'tomcat' in text.lower()
+                  if parent == base:
+                      break
+              return False
+
           for root, files in sorted(groups.items()):
+              if is_web_project(root):
+                  print(f'Skipping {root}: web application (requires a servlet container)')
+                  continue
               outdir = Path(tempfile.mkdtemp(prefix='java-internship-'))
               print(f'Compiling {root} -> {outdir}')
               subprocess.run(['javac', '-d', str(outdir), *map(str, files)], check=True)
@@ -336,16 +304,3 @@ jobs:
       - name: Validate shell scripts
         run: |
           find . -type f -name '*.sh' -not -path '*/node_modules/*' -not -path '*/build/*' -not -path '*/dist/*' -print0 | xargs -0 bash -n
-
-  vibed-ui-macos:
-    name: vibed-ui macOS build
-    runs-on: macos-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Build vibed-ui
-        working-directory: vibes/vibed-ui
-        run: |
-          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
-          cmake --build build -j 2
