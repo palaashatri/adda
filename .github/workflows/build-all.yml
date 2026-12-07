@@ -174,7 +174,8 @@ jobs:
       - name: Build toy compiler
         working-directory: practice/compiler
         # main.c is the single translation unit: it includes lexer/parser/codegen.
-        run: gcc -std=c11 -Wall -Wextra -Werror -o toylang main.c
+        # _POSIX_C_SOURCE exposes strdup/strndup under strict -std=c11 on glibc.
+        run: gcc -std=c11 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -o toylang main.c
 
   java-internship:
     name: Standalone Java internship samples
