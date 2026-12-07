@@ -22,12 +22,13 @@ see Window -> Flight Recorder Template Manager
       report observed weight/frequency, not exact heap totals.
     * jdk.ActiveSetting enabled for configuration audit.
     * Optional experimental JDK 25+ Linux jdk.CPUTimeSample (JEP 509) present but DISABLED by
-      default; enable with `jitscope init-jfc -include-cpu-time`. Strictly separate dataset.
-      jdk.CPUTimeSamplesLost tracked. Never merged with ExecutionSample.
+      default; enable it by editing this file or by overriding at capture time with
+      -XX:StartFlightRecording=settings=jit-diag.jfc,jdk.CPUTimeSample#enabled=true.
+      Strictly separate dataset. jdk.CPUTimeSamplesLost tracked. Never merged with ExecutionSample.
 
   Usage:
     java -XX:StartFlightRecording=settings=jit-diag.jfc,filename=out.jfr ...
-    jitscope init-jfc -out jit-diag.jfc [-include-cpu-time]
+    (or edit this file; individual settings can be overridden with <event>#<setting>=<value>)
 -->
 
 <configuration label="JITScope JIT diagnostics" provider="JITScope" version="2.0">
@@ -624,7 +625,7 @@ see Window -> Flight Recorder Template Manager
 
   <event name="jdk.CompilerPhase">
     <setting name="enabled" control="compiler-enabled">true</setting>
-    <setting name="threshold" control="compiler-phase-threshold">10 s</setting>
+    <setting name="threshold" control="compiler-phase-threshold">10 ms</setting>
   </event>
 
   <event name="jdk.CompilationFailure">
@@ -714,8 +715,7 @@ see Window -> Flight Recorder Template Manager
   </event>
 
   <event name="jdk.SystemProcess">
-    <setting name="enabled">true</setting>
-    <setting name="period">endChunk</setting>
+    <setting name="enabled">false</setting>
   </event>
 
   <event name="jdk.ProcessStart">
@@ -734,8 +734,7 @@ see Window -> Flight Recorder Template Manager
   </event>
 
   <event name="jdk.InitialEnvironmentVariable">
-    <setting name="enabled">true</setting>
-    <setting name="period">beginChunk</setting>
+    <setting name="enabled">false</setting>
   </event>
 
   <event name="jdk.PhysicalMemory">
@@ -864,6 +863,7 @@ see Window -> Flight Recorder Template Manager
     <setting name="stackTrace">true</setting>
   </event>
 
+  <!-- JDK 21 has no throttle setting for jdk.JavaExceptionThrow; the rate limit applies on JDKs that support it. -->
   <event name="jdk.JavaExceptionThrow">
     <setting name="enabled" control="enable-exceptions">true</setting>
     <setting name="stackTrace">true</setting>
@@ -1044,7 +1044,7 @@ see Window -> Flight Recorder Template Manager
 
     <condition name="object-allocation-enabled" true="true" false="false">
       <not>
-        <test name="allocation-profiling" value="off" operator="equal"/>
+        <test name="allocation-profiling" value="0/s" operator="equal"/>
       </not>
     </condition>
 
@@ -1074,7 +1074,7 @@ see Window -> Flight Recorder Template Manager
       <test name="compiler" value="normal" operator="equal"/>
     </condition>
 
-    <condition name="compiler-compilation-threshold" true="100 ms">
+    <condition name="compiler-compilation-threshold" true="0 ms">
       <test name="compiler" value="detailed" operator="equal"/>
     </condition>
 
@@ -1086,7 +1086,7 @@ see Window -> Flight Recorder Template Manager
       <test name="compiler" value="normal" operator="equal"/>
     </condition>
 
-    <condition name="compiler-phase-threshold" true="10 s">
+    <condition name="compiler-phase-threshold" true="10 ms">
       <test name="compiler" value="detailed" operator="equal"/>
     </condition>
 
@@ -1147,7 +1147,7 @@ see Window -> Flight Recorder Template Manager
 
     <selection default="throttled" name="exceptions" label="Exceptions">
       <option name="off" label="Off">off</option>
-      <option name="throttled" label="Errors and 300 Exceptions Per Second">throttled</option>
+      <option name="throttled" label="Errors and Throttled Exceptions (300/s where supported)">throttled</option>
       <option name="all" label="Errors and All Exceptions">all</option>
     </selection>
 
