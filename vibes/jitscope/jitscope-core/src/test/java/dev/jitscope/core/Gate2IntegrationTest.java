@@ -61,12 +61,15 @@ class Gate2IntegrationTest {
         assertThat(rec.exitCode()).as(rec.stderr()).isZero();
         RecordingAnalysis a = RecordingAnalyzer.analyze(rec.jfr());
 
+        // real code-cache signal present (jdk.CodeCacheStatistics); never fabricated
         assertThat(a.codeCache().statistics()).isNotEmpty();
         boolean pressureSignal = a.codeCache().codeCacheFullCount() > 0 || a.codeCache().peakOccupancy() >= 0.85;
         var finding = a.findings().stream().filter(f -> f.type() == PathologyType.CODE_CACHE_PRESSURE).findFirst();
         if (pressureSignal) {
+            // CodeCacheCliff + CodeCacheFull/occupancy>=0.85 triggers CODE_CACHE_PRESSURE (OBSERVED)
             assertThat(finding).as("CODE_CACHE_PRESSURE when real pressure signal present").isPresent();
         } else {
+            // no pressure on this platform/JDK -> do NOT invent a finding
             assertThat(finding).as("no CODE_CACHE_PRESSURE without real signal").isEmpty();
         }
     }
