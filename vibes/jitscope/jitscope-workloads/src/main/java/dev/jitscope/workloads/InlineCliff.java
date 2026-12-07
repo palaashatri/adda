@@ -80,7 +80,7 @@ public final class InlineCliff {
             }
         }
 
-        int iterations = 4_000_000;
+        int iterations = 40_000_000;
         if (mode.equals("cliff")) {
             PairMaker[] makers = {
                 new SimpleMaker(), new OffsetMaker1(), new OffsetMaker2(), new OffsetMaker3()
