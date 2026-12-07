@@ -26,6 +26,8 @@ public final class WorkloadJfrRecorder {
 
         List<String> cmd = new ArrayList<>();
         cmd.add(javaBin);
+        // Synchronous compilation: warmup loops deterministically reach Tier 4 before phase flips.
+        cmd.add("-Xbatch");
         if (extraJvmFlags != null) {
             cmd.addAll(extraJvmFlags);
         }

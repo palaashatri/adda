@@ -1,4 +1,8 @@
 // This file tokenizes the input source code.
+// main.c, parser.c and codegen.c all include it; the guard keeps that harmless.
+#ifndef TOY_LEXER_C
+#define TOY_LEXER_C
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -45,3 +49,5 @@ Token get_next_token(char** input) {
 }
 
 Token get_next_token(char** input);
+
+#endif /* TOY_LEXER_C */
