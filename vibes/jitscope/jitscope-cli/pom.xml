@@ -12,7 +12,7 @@
 
   <artifactId>jitscope-cli</artifactId>
   <name>JITScope CLI</name>
-  <description>Picocli CLI + shaded runnable JAR. Thin adapter over jitscope-core.</description>
+  <description>Picocli CLI scaffold. Thin adapter over jitscope-core; the shaded runnable JAR is packaged in a later phase.</description>
 
   <dependencies>
     <dependency>
