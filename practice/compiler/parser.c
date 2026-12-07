@@ -1,4 +1,8 @@
 // This file parses tokens into an Abstract Syntax Tree (AST).
+// main.c and codegen.c include it; the guard keeps that harmless.
+#ifndef TOY_PARSER_C
+#define TOY_PARSER_C
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -33,3 +37,5 @@ ASTNode* parse_expression(Token* tokens) {
 }
 
 ASTNode* parse_expression(Token* tokens);
+
+#endif /* TOY_PARSER_C */

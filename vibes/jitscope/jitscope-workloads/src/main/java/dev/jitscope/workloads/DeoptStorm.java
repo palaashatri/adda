@@ -9,6 +9,11 @@ package dev.jitscope.workloads;
  * recompilations.
  *
  * <p>Target method for findings: {@code dev.jitscope.workloads.DeoptStorm.hot}.
+ *
+ * <p>Deterministic triggering requires synchronous compilation ({@code -Xbatch} or
+ * {@code -XX:-BackgroundCompilation}): the warmup loop then guarantees the Tier 4 compile of
+ * {@code hot} is installed before the guard flip. The integration-test harness forks this workload
+ * with {@code -Xbatch}.
  */
 public final class DeoptStorm {
 
