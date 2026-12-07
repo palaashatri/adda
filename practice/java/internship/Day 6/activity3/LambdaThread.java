@@ -1,6 +1,6 @@
 package day6.activity3;
 
-public class LambdaThread implements Runnable {
+public class LambdaThread {
 
 	public static void main(String[] args) {
 		
